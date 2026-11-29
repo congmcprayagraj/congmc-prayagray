@@ -1,0 +1,71 @@
+WEBSITE UPDATE GUIDE  (College of Nursing, GMC Prayagraj)
+==========================================================
+
+GITHUB ME FILES UPLOAD KAISE KAREIN
+-----------------------------------
+Is ZIP/folder ki saari files repo ke root me upload karein (purani files replace ho jayengi).
+Folders ka structure waisa hi rakhein:   data/   tools/   (gallery/ ko haath na lagayein)
+DELETE KUCH NAHI KARNA. Aapki purani files (college-logo.png, college-photo-66..69.png,
+principal-photo.png, CNAME, google...html, README.txt, gallery/ folder) waise hi rahengi.
+
+1) NAYA NOTICE
+   - PDF ho to GitHub me "notices" naam ka folder banakar PDF upload karein (naam me space na ho: admission-2026.pdf)
+   - data/notices-data.js kholein, upar diye template jaisa ek { ... }, add karein. Commit karein. Bas.
+   - NEW badge 14 din tak apne aap aata hai. pinned: true likhne se notice sabse upar "Important" ban jata hai.
+   - Sab notices dekhne ka page: notices.html (search + category filter)
+
+2) NAYA BLOG ARTICLE
+   - data/blog-data.js kholein, ek article block copy-paste karke text badlein.
+   - Cover photo ho to "blog" folder me upload karein aur cover: "blog/photo.webp" likhein.
+   - 3 DEMO articles abhi laga rakhe hain (peele "Demo" label ke saath). Real article aane par unhe delete kar dein.
+
+3) GALLERY ME NAYI PHOTOS
+   (Gallery ka alag page hai: gallery.html. Home page par sirf album preview dikhta hai.
+    Kisi album ka direct link: gallery.html#special-events/Earth-day)
+   - Photo ko sahi folder me upload karein (gallery/special-events/Earth-day/ jaisa).
+   - Phir data/gallery-manifest.js me us folder ki "photos" list me file ka naam add karein:
+        "college-photo-99.webp"
+   - (Computer par ho to:  python3 tools/generate_gallery_manifest.py  chalane se ye list apne aap ban jati hai.)
+   - Naya folder (event) ho to us jaisa ek aur { name:"folder-name", title:"Display Name", photos:[...], folders:[] } block add karein.
+
+4) LAMP-LIGHTING FOLDER (zaroori)
+   GitHub me "Lamp-lighting" naam ke 2 folder dikh rahe hain (ek me photos 19, 20; dusre me 08, 18, 21-28, 54).
+   Dono ka naam EXACT same nahi ho sakta (shayad ek me end me space ya capital letter alag hai).
+   Abhi website sirf 08, 18, 21-28, 54 dikha rahi hai. 19 aur 20 jodne ke liye
+   data/gallery-manifest.js me Lamp-lighting ki photos list me ye add karein (folder ka exact naam likhein):
+        { "file": "college-photo-19.webp", "dir": "special-events/EXACT-FOLDER-NAAM" },
+        { "file": "college-photo-20.webp", "dir": "special-events/EXACT-FOLDER-NAAM" }
+
+5) FACILITIES POPUP
+   Facilities ki photos ab gallery folders me hain (root me nahi). Website unhe naam se apne aap dhoondh leti hai,
+   aapko kuch badalna nahi hai.
+
+6) APP KI TARAH INSTALL (PWA)
+   Website ab installable app hai (manifest.json + sw.js + offline.html).
+   Kisi ko bhi bas website ka LINK bhejein: congmcprayagraj.is-local.org
+   Chrome me khulne par "Install College of Nursing app" ka bar/popup aata hai (ya menu ⋮ -> Install app).
+   iPhone (Safari): Share -> Add to Home Screen.
+   - Website update karne par app me apne aap naya version aa jata hai (internet ho to).
+   - Sirf agar purani copy phones me atak jaye to sw.js me  const CACHE = 'con-v1'  ko 'con-v2' kar dein.
+   - Zaroori: manifest.json, sw.js aur offline.html ko root me hi rakhein (data folder me nahi).
+
+7) ANNOUNCEMENT BAR, NEWS & UPDATES, STUDENT CORNER, INFORMATION CENTRE
+   - Upar ki sliding patti (Announcements) aur "News & Updates" box dono data/notices-data.js se chalte hain.
+     Naya notice add karte hi dono me apne aap aa jata hai (NEW/IMPORTANT badge ke saath).
+   - Patti me alag se kuch likhna ho to data/notices-data.js ke end me  window.ANNOUNCEMENTS = [ ... ]  me add karein.
+   - Student Corner aur Information Centre ke links index.html me hain (class "sc-item" aur "ic-box"). Link badalne ke liye us line ka href badal dein.
+   - Vice-Principal ki photo lagani ho: vice-principal-photo.png upload karein, phir index.html me
+     <div class="lead-photo lead-initials" ...><span>SR</span></div>  ko
+     <div class="lead-photo"><img src="vice-principal-photo.png" alt="Prof. (Dr.) Shwetha Rani C.M."></div>  se badal dein.
+
+8) PAGES (har menu ka alag page)
+   Home        -> index.html        (dashboard: Student Corner, Hero, News & Updates, Information Centre, Gallery/Blog preview)
+   About       -> about.html        (About the college, Vision & Mission, Principal's message)
+   Academics   -> academics.html    (Academic pathway, College Leadership, Faculty & Staff)
+   Admissions  -> admissions.html
+   Facilities  -> facilities.html   (8 facility boxes + photo popup)
+   Notices     -> notices.html
+   Gallery     -> gallery.html
+   Blog        -> blog.html
+   Contact     -> contact.html
+   Kisi bhi page ka text us page ki apni file me badlein. Menu har page me same hai (header ke <nav> me).

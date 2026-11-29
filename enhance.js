@@ -227,9 +227,6 @@
         var on = links[i].classList.contains('is-current') || links[i].getAttribute('aria-current') === 'page';
         m.classList.toggle('is-current', on); if (on) any = true;
       });
-      if (!any && !/(notices|blog|gallery)\.html$/.test(location.pathname)) {
-        var home = menu.querySelector('.mm-link[data-label="Home"]'); if (home) home.classList.add('is-current');
-      }
     }
     function setOpen(v, restoreFocus) {
       if (v === open) return; open = v;

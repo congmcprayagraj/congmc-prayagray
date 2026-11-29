@@ -7,7 +7,8 @@ const CACHE = 'con-v1';
 const MAX_GALLERY_ITEMS = 150;
 
 const SHELL = [
-  './', 'index.html', 'notices.html', 'blog.html', 'gallery.html', 'offline.html',
+  './', 'index.html', 'about.html', 'academics.html', 'admissions.html', 'facilities.html', 'contact.html',
+  'notices.html', 'blog.html', 'gallery.html', 'offline.html',
   'styles.css', 'enhance.css', 'gallery.css', 'content.css',
   'script.js', 'enhance.js', 'gallery.js', 'notices.js', 'blog.js',
   'data/gallery-manifest.js', 'data/notices-data.js', 'data/blog-data.js',
