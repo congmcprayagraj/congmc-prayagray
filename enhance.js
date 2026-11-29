@@ -89,8 +89,8 @@
     var y = window.pageYOffset || doc.scrollTop;
     if (header) header.classList.toggle('is-scrolled', y > 24);
     toTop.classList.toggle('show', y > 600);
-    var current = null, line = y + 140;
-    spy.forEach(function (x) { if (x.el.offsetTop <= line) current = x.a; });
+    var current = null, line = y + 140, best = -1;
+    spy.forEach(function (x) { var t = x.el.offsetTop; if (t <= line && t > best) { best = t; current = x.a; } });   // section nearest above the line, whatever the nav order
     navLinks.forEach(function (a) { a.classList.toggle('is-current', a === current); });
     ticking = false;
   }

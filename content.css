@@ -268,3 +268,32 @@ a.nu-item:hover .nu-arrow{transform:translateX(4px)}
 .leadership h3,.faculty-wrap h3{line-height:1.25}
 .bx-person{align-items:center}
 .bx-person .bx-role{margin-top:auto}
+
+/* =========================================================
+   STUDENT CORNER STRIP (under the announcement bar) — News & Updates now full width under the hero
+   ========================================================= */
+.nu-grid{display:block}
+.sc-strip{padding:20px 0;background:linear-gradient(#f3f7fc,#eaf1fa);border-bottom:1px solid #dde7f4}
+.sc-wide{border-radius:14px}
+.sc-hint{display:none;font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;opacity:.85}
+.sc-row{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}
+.sc-row .sc-item{border-right:1px solid #eef2f8;border-bottom:1px solid #eef2f8;padding:13px 16px}
+.sc-row .sc-item:nth-child(4n){border-right:0}
+.sc-row .sc-item:nth-last-child(-n+4){border-bottom:0}
+.sc-row .sc-item:hover{padding-left:16px;transform:translateY(-2px);box-shadow:0 8px 20px rgba(18,48,90,.1);position:relative;z-index:1}
+@media(max-width:1000px){
+  .sc-row{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .sc-row .sc-item:nth-child(4n){border-right:1px solid #eef2f8}
+  .sc-row .sc-item:nth-child(2n){border-right:0}
+  .sc-row .sc-item:nth-last-child(-n+4){border-bottom:1px solid #eef2f8}
+  .sc-row .sc-item:nth-last-child(-n+2){border-bottom:0}
+}
+@media(max-width:560px){
+  .sc-strip{padding:12px 0}
+  .sc-hint{display:inline}
+  .sc-wide .nu-head{padding:10px 14px}
+  .sc-row{display:flex;flex-direction:row;overflow-x:auto;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+  .sc-row::-webkit-scrollbar{display:none}
+  .sc-row .sc-item{flex:0 0 auto;width:232px;scroll-snap-align:start;border-right:1px solid #eef2f8!important;border-bottom:0!important;padding:11px 14px}
+  .sc-row .sc-item:hover{transform:none;box-shadow:none}
+}
