@@ -192,9 +192,9 @@ a.nu-item:hover .nu-arrow{transform:translateX(4px)}
 /* =========================================================
    COLLEGE LEADERSHIP
    ========================================================= */
-.leadership{margin:0 0 60px}
-.leadership h3{font-family:"Playfair Display",serif;font-size:28px;margin:8px 0 28px;color:#172e52}
-.lead-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px;max-width:880px}
+.leadership{margin:64px 0 64px}
+.leadership h3,.faculty-wrap h3{font-family:"Playfair Display",serif;font-size:28px;margin:8px 0 28px;color:#172e52}
+.lead-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px}
 .lead-card{position:relative;overflow:hidden;text-align:center;padding:32px 22px 28px;background:linear-gradient(170deg,#fff,#f4f8fe);border:1px solid #dbe5f3;border-radius:18px;
   box-shadow:0 8px 26px rgba(18,48,90,.08);transition:transform .3s var(--ease,ease),box-shadow .3s}
 .lead-card::before{content:"";position:absolute;left:0;top:0;right:0;height:4px;background:linear-gradient(90deg,#123e83,#5fa0ee)}
@@ -210,7 +210,7 @@ a.nu-item:hover .nu-arrow{transform:translateX(4px)}
 
 /* ---- responsive ---- */
 @media(max-width:900px){.nu-grid{grid-template-columns:1fr}}
-@media(max-width:700px){.lead-grid{grid-template-columns:1fr;max-width:420px;margin:0 auto}.leadership h3{font-size:24px}}
+@media(max-width:700px){.lead-grid{grid-template-columns:1fr;max-width:420px;margin:0 auto}.leadership h3,.faculty-wrap h3{font-size:24px}.leadership{margin:48px 0}}
 @media(max-width:560px){
   .ic-grid{gap:9px}
   .ic-box{padding:18px 6px;gap:10px;border-radius:12px}
@@ -218,3 +218,53 @@ a.nu-item:hover .nu-arrow{transform:translateX(4px)}
   .ic-label{font-size:9.5px;letter-spacing:.03em}
   .nu-view{height:310px}
 }
+
+/* =========================================================
+   BOX LAYOUT — Academics, Faculty & Facilities (same look as Information Centre)
+   ========================================================= */
+.bx-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+.bx-grid.bx-4{grid-template-columns:repeat(4,minmax(0,1fr))}
+.bx-grid.bx-programme{margin-bottom:0}
+.bx-card{position:relative;width:100%;font:inherit;color:inherit;text-align:center;justify-content:flex-start;gap:11px;padding:30px 18px 22px;cursor:pointer}
+.bx-card.facility-trigger{text-align:center;width:100%}
+.bx-card.facility-trigger:hover{transform:translateY(-5px);box-shadow:0 16px 34px rgba(18,48,90,.14);border-color:#c5d3e8}
+.bx-title{font-family:"Playfair Display",serif;font-size:19px;line-height:1.25;margin:0;color:#172e52}
+.bx-desc{margin:0;font-size:13px;line-height:1.55;color:#66748a}
+.bx-card .bx-act{display:block;margin-top:auto;padding-top:8px;font-size:11.5px;font-weight:700;color:#174a91;transition:transform .25s var(--ease,ease)}
+.bx-card:hover .bx-act{transform:translateX(4px)}
+.bx-num{position:absolute;top:13px;left:16px;font-size:10px;font-weight:800;letter-spacing:.08em;color:#7a91b1}
+.bx-kicker{display:block;font-size:11px;letter-spacing:2px;font-weight:800;color:#6e91c7;margin-bottom:4px}
+
+/* programme (wide) box */
+.bx-wide{grid-column:1/-1;flex-direction:row;align-items:center;text-align:left;gap:28px;padding:28px 32px;cursor:pointer}
+.bx-wide .bx-mark{flex:none;width:auto;min-width:104px;height:78px;padding:0 20px;border-radius:18px;font:700 30px "Playfair Display",serif;letter-spacing:.01em}
+.bx-wide-txt{flex:1;min-width:0}
+.bx-wide .bx-title{font-size:25px;margin:2px 0 6px}
+.bx-btn{flex:none;padding:11px 20px;border:1px solid #cad4e3;border-radius:8px;font-size:13px;font-weight:700;color:#163d75;background:#fff;transition:background-color .25s,color .25s,border-color .25s}
+.bx-wide:hover .bx-btn{background:#123e83;border-color:#123e83;color:#fff}
+.bx-wide:hover .ic-ico{transform:none}
+
+/* faculty person boxes */
+.bx-person{cursor:default;padding:26px 14px 22px}
+.bx-avatar{width:62px;height:62px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(135deg,#123e83,#5fa0ee);color:#fff;
+  font:700 21px "Playfair Display",serif;letter-spacing:.03em;box-shadow:0 10px 22px rgba(18,62,131,.28);transition:transform .7s var(--ease,ease)}
+.bx-person .bx-title{font-family:Inter,Arial,sans-serif;font-size:15px;font-weight:700}
+.bx-role{display:inline-block;padding:4px 13px;border-radius:999px;background:#eef4fc;border:1px solid #d6e3f6;color:#174a91;font-size:11.5px;font-weight:700}
+@media(hover:hover){.bx-person:hover .bx-avatar{transform:perspective(400px) rotateY(360deg)}}
+
+@media(max-width:900px){.bx-grid.bx-4{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:700px){
+  .bx-grid,.bx-grid.bx-4{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  .bx-card{padding:24px 12px 18px;gap:9px;border-radius:12px}
+  .bx-title{font-size:16px}.bx-person .bx-title{font-size:13.5px}
+  .bx-desc{font-size:12px}
+  .bx-wide{flex-direction:column;text-align:center;gap:14px;padding:24px 18px}
+  .bx-wide .bx-title{font-size:21px}
+  .bx-avatar{width:54px;height:54px;font-size:18px}
+  .bx-num{top:10px;left:12px}
+}
+
+/* faculty boxes: even pill alignment + tighter heading */
+.leadership h3,.faculty-wrap h3{line-height:1.25}
+.bx-person{align-items:center}
+.bx-person .bx-role{margin-top:auto}

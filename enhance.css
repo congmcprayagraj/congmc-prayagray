@@ -156,8 +156,8 @@ img{max-width:100%}
 @media(hover:hover){.quick-grid>a:hover span{transform:translateX(4px);color:#123e83}}
 .stats strong{background:linear-gradient(135deg,#123e83,#2a6bc4);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent}
 .about-card{background:linear-gradient(145deg,#fff,#f4f8fd)}
-.principal-message h2{position:relative}
-.principal-message h2::before{content:"“";position:absolute;left:-6px;top:-46px;font-size:90px;color:#123e83;opacity:.08;font-family:"Playfair Display",serif;line-height:1}
+.principal-message h2{position:relative;z-index:0}
+.principal-message h2::before{content:"“";position:absolute;left:-10px;top:-18px;z-index:-1;font-size:100px;color:#123e83;opacity:.07;font-family:"Playfair Display",serif;line-height:1}
 .section-soft{background:linear-gradient(180deg,#f7f9fc,#f2f6fb)}
 .course-mark{background:linear-gradient(135deg,#123e83,#2a6bc4);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;color:transparent}
 
