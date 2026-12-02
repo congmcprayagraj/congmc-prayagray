@@ -1,5 +1,5 @@
 /* blog.js — blog cards (homepage preview), listing, and full article view.
-   Data: data/blog.js. Article body is rendered safely (no raw HTML is ever injected). */
+   Data: data/blog-data.js. Article body is rendered safely (no raw HTML is ever injected). */
 (function () {
   'use strict';
   var POSTS = (window.BLOG_POSTS || []).filter(function (p) { return p && p.slug && p.title; });

@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Staff & Roles | College Portal | College of Nursing GMC Prayagraj</title>
+  <meta name="theme-color" content="#123e83">
+  <link rel="icon" type="image/png" href="../college-logo.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../styles/portal.css">
+</head>
+<body class="pg" data-root="../">
+  <div class="pg-loading" id="pg-loading" role="status"><div class="pg-spinner"></div><span>Checking your sign-in…</span></div>
+  <div id="shell"></div>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="../shared/supabase-client.js"></script>
+  <script src="../shared/auth.js"></script>
+  <script src="../shared/navigation.js"></script>
+  <script>
+  (async function () {
+    'use strict';
+    var ctx = await Portal.guard({ kind: 'staff', roles: ['super_admin'] });
+    var view = UI.shell(ctx, { active: 'staff', title: 'Staff & Roles' });
+    if (ctx.denied) return UI.denied(view);
+    var c = ctx.client, $ = function (id) { return document.getElementById(id); };
+    var ROLES = [['faculty', 'Faculty'], ['office_admin', 'Office Admin'], ['principal', 'Principal'], ['super_admin', 'Super Admin']];
+    view.innerHTML = '<div class="page-head"><div><h1>Staff &amp; Roles</h1><p>Give college staff access to the portal. Only the Super Admin can change roles.</p></div></div>' +
+      '<div class="split"><div class="card"><h3>Staff accounts</h3><div id="list">' + UI.skeleton(3) + '</div></div>' +
+      '<div class="card"><h3>Add or change a role</h3><div id="fm"></div><form id="sf" novalidate>' +
+      '<label class="field"><span>Staff email *</span><input class="input" id="s-email" type="email" placeholder="name@example.com"><small>The person must already have a login account (see the note below).</small></label>' +
+      '<label class="field"><span>Full name</span><input class="input" id="s-name"></label>' +
+      '<label class="field"><span>Role *</span><select class="input" id="s-role">' + ROLES.map(function (r) { return '<option value="' + r[0] + '">' + r[1] + '</option>'; }).join('') + '</select><small>Principal and Super Admin must use an authenticator app (extra security).</small></label>' +
+      '<div class="field"><div class="checks"><label><input type="checkbox" id="s-active" checked> Account active</label></div></div>' +
+      '<button class="btn" id="s-btn" type="submit">Save role</button></form>' +
+      '<div class="alert alert-info" style="margin-top:16px;margin-bottom:0"><b>How to add a new person:</b> first create their login in Supabase → Authentication → Users → <i>Add user → Create new user</i> (tick “Auto Confirm User”). Then enter the same email here and choose a role.</div></div></div>';
+    async function load() {
+      try {
+        var rows = await Portal.rpc(c, 'admin_list_staff');
+        $('list').innerHTML = rows.length ? '<div class="list">' + rows.map(function (s) {
+          return '<div class="row"><span class="dot">' + UI.esc(UI.initials(s.full_name || s.email)) + '</span><div class="rt"><b>' + UI.esc(s.full_name || '(no name)') + '</b><small>' + UI.esc(s.email) + '</small></div>' +
+            '<div style="text-align:right">' + UI.badge(UI.roleLabel(s.role), 'b-blue') + '<br><span style="margin-top:4px;display:inline-block">' + UI.statusBadge(s.active ? 'active' : 'inactive') + '</span></div></div>'; }).join('') + '</div>' : '<div class="empty">No staff yet.</div>';
+      } catch (e) { $('list').innerHTML = '<div class="alert alert-error">' + UI.esc(Portal.friendly(e)) + '</div>'; }
+    }
+    $('sf').addEventListener('submit', async function (e) {
+      e.preventDefault(); var email = $('s-email').value.trim(), note = function (t, x) { $('fm').innerHTML = '<div class="alert alert-' + t + '">' + UI.esc(x) + '</div>'; };
+      if (!/^\S+@\S+\.\S+$/.test(email)) return note('error', 'Please enter a valid email.');
+      UI.busy($('s-btn'), true, 'Saving…');
+      try { await Portal.rpc(c, 'admin_set_staff_role', { p_email: email, p_role: $('s-role').value, p_full_name: $('s-name').value, p_active: $('s-active').checked });
+        note('ok', 'Role saved.'); $('sf').reset(); $('s-active').checked = true; load(); }
+      catch (err) { note('error', Portal.friendly(err)); } finally { UI.busy($('s-btn'), false); }
+    });
+    load();
+  })();
+  </script>
+</body>
+</html>

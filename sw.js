@@ -3,7 +3,7 @@
    • Pages, CSS, JS and data files: network first (you always see the newest version when online), cached copy when offline.
    • Photos and fonts: cache first (fast, saves mobile data).
    Change CACHE below (e.g. con-v2) if you ever need to force every phone to clear its old copy. */
-const CACHE = 'con-v1';
+const CACHE = 'con-v2';
 const MAX_GALLERY_ITEMS = 150;
 
 const SHELL = [
@@ -89,6 +89,8 @@ self.addEventListener('fetch', (event) => {
   if (url.origin !== self.location.origin) return;           // Google Fonts, Instagram etc. are left to the browser
   if (url.pathname.endsWith('.pdf')) return;                  // notice PDFs are always fetched live
   if (url.pathname.endsWith('/sw.js')) return;
+  // Portal (login, dashboards, shared code) kabhi cache nahi hota: hamesha live server se.
+  if (/^\/(student|admin|faculty|shared|styles|supabase)\//.test(url.pathname) || /\/(student|college)-login\.html$/.test(url.pathname)) return;
 
   const type = request.destination;
   if (type === 'image' || type === 'font') {

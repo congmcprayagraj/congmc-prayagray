@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Dashboard | College Portal | College of Nursing GMC Prayagraj</title>
+  <meta name="theme-color" content="#123e83">
+  <link rel="icon" type="image/png" href="../college-logo.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../styles/portal.css">
+</head>
+<body class="pg" data-root="../">
+  <div class="pg-loading" id="pg-loading" role="status"><div class="pg-spinner"></div><span>Checking your sign-in…</span></div>
+  <div id="shell"></div>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="../shared/supabase-client.js"></script>
+  <script src="../shared/auth.js"></script>
+  <script src="../shared/navigation.js"></script>
+  <script>
+  (async function () {
+    'use strict';
+    var ctx = await Portal.guard({ kind: 'staff' });
+    if (ctx.profile.role !== 'faculty') { location.replace('../admin/dashboard.html'); return; }
+    var view = UI.shell(ctx, { active: 'dashboard', title: 'Dashboard' });
+    view.innerHTML = UI.skeleton(3);
+    var r = await ctx.client.from('notices').select('id,title,category,body,notice_date,pinned,file_path,external_url').order('pinned', { ascending: false }).order('notice_date', { ascending: false }).limit(8);
+    var list = r.error ? [] : (r.data || []);
+    var h = new Date().getHours(), greet = h < 12 ? 'Good morning' : h < 17 ? 'Good afternoon' : 'Good evening';
+    view.innerHTML = '<section class="hello"><h1>' + greet + ', ' + UI.esc(ctx.profile.full_name || 'Faculty') + '</h1><p>Faculty · College of Nursing, GMC Prayagraj</p></section>' +
+      '<div class="split"><div class="card"><h3>Notices</h3>' + (r.error ? '<div class="alert alert-error">' + UI.esc(Portal.friendly(r.error)) + '</div>' : '<div class="list">' + (list.length ? list.map(function (n) { return UI.noticeRow(n); }).join('') : '<div class="empty">No notices for faculty yet.</div>') + '</div>') + '</div>' +
+      '<div class="card"><h3>Coming soon</h3>' + UI.comingSoon(['Attendance', 'Assignments', 'Marks entry', 'Logbook review']) + '<p style="margin:14px 0 0;font-size:12.5px;color:var(--muted)">Faculty tools for your assigned classes will be added in a later phase.</p></div></div>';
+    UI.bindNoticeOpen(view, ctx.client, list);
+  })();
+  </script>
+</body>
+</html>

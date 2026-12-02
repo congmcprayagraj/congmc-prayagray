@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Notices | Student Portal | College of Nursing GMC Prayagraj</title>
+  <meta name="theme-color" content="#123e83">
+  <link rel="icon" type="image/png" href="../college-logo.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../styles/portal.css">
+</head>
+<body class="pg" data-root="../">
+  <div class="pg-loading" id="pg-loading" role="status"><div class="pg-spinner"></div><span>Checking your sign-in…</span></div>
+  <div id="shell"></div>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="../shared/supabase-client.js"></script>
+  <script src="../shared/auth.js"></script>
+  <script src="../shared/navigation.js"></script>
+  <script>
+  (async function () {
+    'use strict';
+    var ctx = await Portal.guard({ kind: 'student' });
+    var view = UI.shell(ctx, { active: 'notices', title: 'Notices' });
+    view.innerHTML = UI.skeleton(4);
+    var r = await ctx.client.from('notices').select('id,title,category,body,notice_date,pinned,file_path,external_url')
+      .order('pinned', { ascending: false }).order('notice_date', { ascending: false }).limit(200);
+    if (r.error) { view.innerHTML = '<div class="alert alert-error">' + UI.esc(Portal.friendly(r.error)) + '</div>'; return; }
+    var all = r.data || [], cats = ['All', 'Admission', 'Examination', 'Academic', 'Results', 'Events', 'General Announcements'];
+    view.innerHTML = '<div class="page-head"><div><h1>Notices</h1><p>Official notices for students.</p></div></div>' +
+      '<div class="toolbar"><input class="input" id="q" type="search" placeholder="Search notices…" aria-label="Search notices"><select class="input" id="cat" aria-label="Category">' +
+      cats.map(function (c) { return '<option>' + c + '</option>'; }).join('') + '</select><span class="grow"></span><span id="count" style="color:var(--muted);font-size:13px"></span></div>' +
+      '<div class="card"><div class="list" id="list"></div></div>';
+    function draw() {
+      var q = document.getElementById('q').value.trim().toLowerCase(), c = document.getElementById('cat').value;
+      var rows = all.filter(function (n) { return (c === 'All' || n.category === c) && (!q || (n.title + ' ' + (n.body || '')).toLowerCase().indexOf(q) >= 0); });
+      var box = document.getElementById('list');
+      box.innerHTML = rows.length ? rows.map(function (n) { return UI.noticeRow(n); }).join('') : '<div class="empty">' + (all.length ? 'No notices match your search.' : 'No notices have been published yet.') + '</div>';
+      document.getElementById('count').textContent = rows.length + (rows.length === 1 ? ' notice' : ' notices');
+      UI.bindNoticeOpen(box, ctx.client, rows);
+    }
+    document.getElementById('q').addEventListener('input', draw); document.getElementById('cat').addEventListener('change', draw); draw();
+  })();
+  </script>
+</body>
+</html>

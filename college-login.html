@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex, nofollow">
+  <title>College Login | College of Nursing GMC Prayagraj</title>
+  <meta name="theme-color" content="#123e83">
+  <link rel="icon" type="image/png" href="college-logo.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles/portal.css">
+</head>
+<body class="pg" data-root="">
+  <main class="lg">
+    <section class="lg-hero">
+      <a class="lg-brand" href="index.html"><img src="college-logo.png" alt="College of Nursing logo"><div><b>College of Nursing</b><span>Government Medical College, Prayagraj</span></div></a>
+      <div class="lg-scene" aria-hidden="true">
+        <div class="lg-stage" id="stage">
+          <span class="lg-ring"></span><span class="lg-ring r2"></span>
+          <div class="lg-coin"><img src="college-logo.png" alt=""><img src="college-logo.png" alt=""></div>
+          <span class="lg-chip c1">Role-based access</span><span class="lg-chip c2">Protected sign-in</span><span class="lg-chip c3">Activity log</span>
+        </div>
+      </div>
+      <div class="lg-copy"><h1>College Portal</h1><p>For the Principal, college administration and authorised faculty. Every sign-in is verified, and important actions are recorded.</p></div>
+    </section>
+
+    <section class="lg-panel">
+      <div class="lg-card">
+        <img class="lg-logo" src="college-logo.png" alt="">
+        <h2 id="ttl">College Login</h2>
+        <p class="sub" id="sub">Sign in with your official account.</p>
+        <div id="msg" role="alert" aria-live="assertive"></div>
+
+        <!-- login -->
+        <form id="v-login" novalidate>
+          <label class="field"><span>Email</span><input class="input" id="l-email" type="email" autocomplete="username" inputmode="email" required></label>
+          <label class="field"><span>Password</span><div class="pw"><input class="input" id="l-pw" type="password" autocomplete="current-password" required><button type="button" data-pw aria-label="Show password">👁</button></div></label>
+          <button class="btn btn-block" id="l-btn" type="submit">Sign in</button>
+          <div class="lg-links"><button type="button" class="link-btn" id="to-forgot">Forgot password?</button></div>
+        </form>
+
+        <!-- forgot -->
+        <form id="v-forgot" novalidate hidden>
+          <p class="sub">Enter your official email. If it is registered, we will send a reset link.</p>
+          <label class="field"><span>Email</span><input class="input" id="f-email" type="email" autocomplete="email" inputmode="email" required></label>
+          <button class="btn btn-block" id="f-btn" type="submit">Send reset link</button>
+          <div class="lg-links"><button type="button" class="link-btn" data-back>← Back to sign in</button></div>
+        </form>
+
+        <!-- set new password (from reset link) -->
+        <form id="v-recovery" novalidate hidden>
+          <p class="sub">Create a new password for your account.</p>
+          <label class="field"><span>New password</span><div class="pw"><input class="input" id="r-pw" type="password" autocomplete="new-password" required><button type="button" data-pw aria-label="Show password">👁</button></div>
+            <div class="strength" id="r-str" data-s="0"><i></i><i></i><i></i></div><small>At least 8 characters, with letters and numbers.</small></label>
+          <label class="field"><span>Confirm new password</span><div class="pw"><input class="input" id="r-pw2" type="password" autocomplete="new-password" required><button type="button" data-pw aria-label="Show password">👁</button></div></label>
+          <button class="btn btn-block" id="r-btn" type="submit">Save new password</button>
+        </form>
+
+        <!-- MFA: set up authenticator app -->
+        <form id="v-enroll" novalidate hidden>
+          <div class="alert alert-info"><b>Extra security required.</b> Your role needs a 6-digit code from an authenticator app (Google Authenticator, Microsoft Authenticator, etc.). Set it up once.</div>
+          <p class="sub" style="margin-bottom:6px">1. Scan this QR code in the app.</p>
+          <div class="qr"><img id="qr" alt="QR code to add this account to your authenticator app"></div>
+          <p class="sub" style="margin-bottom:6px">Can't scan? Enter this key manually:</p><div class="secret" id="secret"></div>
+          <label class="field"><span>2. Enter the 6-digit code from the app</span><input class="input otp" id="e-code" inputmode="numeric" maxlength="6" autocomplete="one-time-code" required></label>
+          <button class="btn btn-block" id="e-btn" type="submit">Verify &amp; continue</button>
+          <div class="lg-links"><button type="button" class="link-btn" data-cancel>Cancel &amp; sign out</button></div>
+        </form>
+
+        <!-- MFA: enter code -->
+        <form id="v-mfa" novalidate hidden>
+          <p class="sub">Enter the 6-digit code from your authenticator app.</p>
+          <label class="field"><span>Authenticator code</span><input class="input otp" id="m-code" inputmode="numeric" maxlength="6" autocomplete="one-time-code" required></label>
+          <button class="btn btn-block" id="m-btn" type="submit">Verify</button>
+          <div class="lg-links"><button type="button" class="link-btn" data-cancel>Cancel &amp; sign out</button></div>
+        </form>
+
+        <div class="lg-note"><b>Authorised users only.</b> Accounts are created by the college administration. Students should use the <a href="student-login.html" class="link-btn">Student Login</a>.</div>
+        <a class="lg-back" href="index.html">← Back to college website</a>
+      </div>
+    </section>
+  </main>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="shared/supabase-client.js"></script>
+  <script src="shared/auth.js"></script>
+  <script src="shared/navigation.js"></script>
+  <script>
+  (function () {
+    'use strict';
+    var client = window.PortalClient('staff');
+    var $ = function (id) { return document.getElementById(id); }, msg = $('msg');
+    function show(type, text) { msg.innerHTML = text ? '<div class="alert alert-' + type + '">' + UI.esc(text) + '</div>' : ''; }
+    UI.bindPasswordToggles(document);
+    /* 3D hero follows the pointer (mouse only) */
+    (function () {
+      var st = document.getElementById('stage');
+      if (!st || !matchMedia('(hover:hover) and (pointer:fine)').matches || matchMedia('(prefers-reduced-motion:reduce)').matches) return;
+      var hero = st.closest('.lg-hero'), raf = 0, x = 0, y = 0;
+      hero.addEventListener('pointermove', function (e) {
+        var r = hero.getBoundingClientRect(); x = (e.clientX - r.left) / r.width - .5; y = (e.clientY - r.top) / r.height - .5;
+        if (!raf) raf = requestAnimationFrame(function () { raf = 0; st.style.transform = 'rotateY(' + (x * 18) + 'deg) rotateX(' + (-y * 14) + 'deg)'; });
+      });
+      hero.addEventListener('pointerleave', function () { st.style.transform = ''; });
+    })();
+
+
+
+    var VIEWS = { login: 'v-login', forgot: 'v-forgot', recovery: 'v-recovery', enroll: 'v-enroll', mfa: 'v-mfa' };
+    var TITLES = { login: ['College Login', 'Sign in with your official account.'], forgot: ['Reset password', ''], recovery: ['New password', ''],
+                   enroll: ['Set up extra security', ''], mfa: ['Verify it is you', ''] };
+    function view(name) {
+      Object.keys(VIEWS).forEach(function (k) { $(VIEWS[k]).hidden = k !== name; });
+      $('ttl').textContent = TITLES[name][0]; $('sub').textContent = TITLES[name][1]; $('sub').hidden = !TITLES[name][1];
+      var f = $(VIEWS[name]).querySelector('input'); if (f) f.focus();
+    }
+    Array.prototype.forEach.call(document.querySelectorAll('[data-back]'), function (b) { b.onclick = function () { show('', ''); view('login'); }; });
+    Array.prototype.forEach.call(document.querySelectorAll('[data-cancel]'), function (b) { b.onclick = function () { client.auth.signOut().then(function () { show('', ''); view('login'); }); }; });
+    $('to-forgot').onclick = function () { show('', ''); view('forgot'); };
+    $('r-pw').addEventListener('input', function () { $('r-str').setAttribute('data-s', String(Math.min(3, Portal.passwordScore(this.value)))); });
+    ['e-code', 'm-code'].forEach(function (id) { $(id).addEventListener('input', function () { this.value = this.value.replace(/\D/g, '').slice(0, 6); }); });
+
+    var q = new URLSearchParams(location.search), reason = q.get('reason');
+    var RS = { idle: 'You were signed out because of inactivity. Please sign in again.', expired: 'Your session has ended. Please sign in again.',
+               unauthorized: 'This account is not authorised for the College Portal.' };
+    if (RS[reason]) show('info', RS[reason]);
+    if (!client) { show('error', 'The secure login service could not be loaded. Please check your internet connection and reload this page.'); $('l-btn').disabled = true; return; }
+
+    /* password-reset link opened: Supabase fires PASSWORD_RECOVERY */
+    var recovering = false;
+    client.auth.onAuthStateChange(function (ev) { if (ev === 'PASSWORD_RECOVERY') { recovering = true; show('', ''); view('recovery'); } });
+
+    function redirect(p) { location.replace(p.role === 'faculty' ? 'faculty/dashboard.html' : 'admin/dashboard.html'); return new Promise(function () {}); }
+
+    /* after a successful password sign-in (or when returning for MFA) */
+    function proceed() {
+      return Portal.profile(client).then(function (p) {
+        if (p.kind !== 'staff') {
+          return client.auth.signOut().then(function () { throw { message: p.kind === 'student' ? '__student' : '__nostaff' }; });
+        }
+        if (!p.mfa_required || p.aal === 'aal2') return redirect(p);
+        return client.auth.mfa.listFactors().then(function (r) {
+          if (r.error) throw r.error;
+          var verified = ((r.data && r.data.totp) || []).filter(function (f) { return f.status === 'verified'; });
+          if (verified.length) { view('mfa'); window.__factor = verified[0].id; return null; }
+          return startEnroll(r.data);
+        });
+      });
+    }
+    function startEnroll(factors) {
+      var stale = ((factors && factors.all) || []).filter(function (f) { return f.status !== 'verified'; });   // adhoori purani setup saaf
+      return Promise.all(stale.map(function (f) { return client.auth.mfa.unenroll({ factorId: f.id }); })).then(function () {
+        return client.auth.mfa.enroll({ factorType: 'totp', friendlyName: 'College Portal ' + Date.now() });
+      }).then(function (r) {
+        if (r.error) throw r.error;
+        window.__factor = r.data.id; $('qr').src = r.data.totp.qr_code; $('secret').textContent = r.data.totp.secret; view('enroll'); return null;
+      });
+    }
+    function verify(codeInput, btn) {
+      var code = codeInput.value.trim();
+      if (!/^\d{6}$/.test(code)) return show('error', 'Please enter the 6-digit code.');
+      UI.busy(btn, true, 'Verifying…'); show('', '');
+      client.auth.mfa.challenge({ factorId: window.__factor }).then(function (c) {
+        if (c.error) throw c.error;
+        return client.auth.mfa.verify({ factorId: window.__factor, challengeId: c.data.id, code: code });
+      }).then(function (v) {
+        if (v.error) throw v.error;
+        return client.auth.refreshSession().then(function () { return Portal.profile(client); }).then(redirect);
+      }).catch(function (err) {
+        show('error', /invalid|code|expired/i.test(String(err && err.message)) ? 'That code is not correct. Please try again.' : Portal.friendly(err));
+        UI.busy(btn, false); codeInput.value = ''; codeInput.focus();
+      });
+    }
+    $('v-enroll').addEventListener('submit', function (e) { e.preventDefault(); verify($('e-code'), $('e-btn')); });
+    $('v-mfa').addEventListener('submit', function (e) { e.preventDefault(); verify($('m-code'), $('m-btn')); });
+
+    /* ---- sign in ---- */
+    $('v-login').addEventListener('submit', function (e) {
+      e.preventDefault(); show('', '');
+      var email = $('l-email').value.trim(), pw = $('l-pw').value;
+      if (!email || !pw) return show('error', 'Please enter your email and password.');
+      UI.busy($('l-btn'), true, 'Signing in…');
+      client.auth.signInWithPassword({ email: email, password: pw }).then(function (r) {
+        if (r.error) throw r.error; return proceed();
+      }).catch(function (err) {
+        var m = String(err && err.message || '');
+        if (m === '__student') show('error', 'This is a student account. Please use the Student Login.');
+        else if (m === '__nostaff') show('error', 'This account is not authorised for the College Portal. Please contact the Super Admin.');
+        else if (/rate|too many/i.test(m)) show('error', 'Too many attempts. Please wait a few minutes and try again.');
+        else if (/network|fetch/i.test(m)) show('error', Portal.friendly(err));
+        else if (/function|schema|relation/i.test(m)) show('error', 'The portal database is not set up yet. Please run the setup steps.');
+        else show('error', 'Email or password is incorrect.');
+        UI.busy($('l-btn'), false); $('l-pw').value = '';
+      });
+    });
+
+    /* ---- forgot password ---- */
+    $('v-forgot').addEventListener('submit', function (e) {
+      e.preventDefault(); var email = $('f-email').value.trim();
+      if (!email) return show('error', 'Please enter your email.');
+      UI.busy($('f-btn'), true, 'Sending…');
+      client.auth.resetPasswordForEmail(email, { redirectTo: location.origin + location.pathname }).then(function () {
+        show('ok', 'If this email is registered, a reset link has been sent. If nothing arrives, please ask the Super Admin to reset your password.');
+        UI.busy($('f-btn'), false);
+      }).catch(function () { show('ok', 'If this email is registered, a reset link has been sent.'); UI.busy($('f-btn'), false); });
+    });
+
+    /* ---- new password after reset link ---- */
+    $('v-recovery').addEventListener('submit', function (e) {
+      e.preventDefault(); var pw = $('r-pw').value;
+      if (!Portal.passwordOk(pw)) return show('error', 'Password must be at least 8 characters and include letters and numbers.');
+      if (pw !== $('r-pw2').value) return show('error', 'The two passwords do not match.');
+      UI.busy($('r-btn'), true, 'Saving…');
+      client.auth.updateUser({ password: pw }).then(function (r) {
+        if (r.error) throw r.error;
+        return client.auth.signOut().then(function () { recovering = false; history.replaceState(null, '', location.pathname); view('login'); show('ok', 'Password updated. Please sign in with your new password.'); UI.busy($('r-btn'), false); });
+      }).catch(function (err) { show('error', Portal.friendly(err)); UI.busy($('r-btn'), false); });
+    });
+
+    /* ---- already signed in (e.g. coming back for MFA) ---- */
+    client.auth.getSession().then(function (r) {
+      if (!r.data.session || recovering || reason) return;
+      proceed().catch(function () {});
+    });
+  })();
+  </script>
+</body>
+</html>

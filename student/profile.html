@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex, nofollow">
+  <title>My Profile | Student Portal | College of Nursing GMC Prayagraj</title>
+  <meta name="theme-color" content="#123e83">
+  <link rel="icon" type="image/png" href="../college-logo.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../styles/portal.css">
+</head>
+<body class="pg" data-root="../">
+  <div class="pg-loading" id="pg-loading" role="status"><div class="pg-spinner"></div><span>Checking your sign-in…</span></div>
+  <div id="shell"></div>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="../shared/supabase-client.js"></script>
+  <script src="../shared/auth.js"></script>
+  <script src="../shared/navigation.js"></script>
+  <script>
+  (async function () {
+    'use strict';
+    var ctx = await Portal.guard({ kind: 'student' });
+    var view = UI.shell(ctx, { active: 'profile', title: 'My Profile' });
+    view.innerHTML = UI.skeleton(3);
+    var r = await ctx.client.from('students').select('student_id,full_name,course,batch,year_semester,phone,status,activated_at').maybeSingle();
+    if (r.error || !r.data) { view.innerHTML = '<div class="alert alert-error">' + UI.esc(Portal.friendly(r.error)) + '</div>'; return; }
+    var s = r.data;
+    view.innerHTML =
+      '<div class="page-head"><div><h1>My Profile</h1><p>Your details as recorded by the college.</p></div></div>' +
+      '<div class="split"><div class="card"><div style="display:flex;align-items:center;gap:16px;margin-bottom:18px"><div class="who"><div class="av" style="width:64px;height:64px;font-size:22px">' + UI.esc(UI.initials(s.full_name)) + '</div></div>' +
+        '<div><h2 style="font-size:20px">' + UI.esc(s.full_name) + '</h2><span class="mono" style="color:var(--muted)">' + UI.esc(s.student_id) + '</span></div></div>' +
+        '<dl class="kv"><dt>Course</dt><dd>' + UI.esc(s.course || '—') + '</dd><dt>Batch</dt><dd>' + UI.esc(s.batch || '—') + '</dd><dt>Year / Semester</dt><dd>' + UI.esc(s.year_semester || '—') + '</dd>' +
+        '<dt>Phone</dt><dd>' + UI.esc(s.phone || '—') + '</dd><dt>Account</dt><dd>' + UI.statusBadge(s.status) + '</dd><dt>Activated on</dt><dd>' + UI.fmtDate(s.activated_at) + '</dd></dl></div>' +
+      '<div class="card"><h3>Something not correct?</h3><p style="margin:0;font-size:14px;color:#475569">Your details are managed by the college office. If your name, batch or phone number is wrong, please contact the office with your Student ID so that it can be corrected.</p></div></div>';
+  })();
+  </script>
+</body>
+</html>

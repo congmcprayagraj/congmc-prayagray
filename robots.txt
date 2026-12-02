@@ -1,4 +1,10 @@
 User-agent: *
 Allow: /
+Disallow: /student/
+Disallow: /admin/
+Disallow: /faculty/
+Disallow: /shared/
+Disallow: /student-login.html
+Disallow: /college-login.html
 
 Sitemap: https://congmcprayagraj.is-local.org/sitemap.xml

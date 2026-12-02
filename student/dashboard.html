@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Dashboard | Student Portal | College of Nursing GMC Prayagraj</title>
+  <meta name="theme-color" content="#123e83">
+  <link rel="icon" type="image/png" href="../college-logo.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../styles/portal.css">
+</head>
+<body class="pg" data-root="../">
+  <div class="pg-loading" id="pg-loading" role="status"><div class="pg-spinner"></div><span>Checking your sign-in…</span></div>
+  <div id="shell"></div>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="../shared/supabase-client.js"></script>
+  <script src="../shared/auth.js"></script>
+  <script src="../shared/navigation.js"></script>
+  <script>
+  (async function () {
+    'use strict';
+    var ctx = await Portal.guard({ kind: 'student' });
+    var view = UI.shell(ctx, { active: 'dashboard', title: 'Dashboard' });
+    view.innerHTML = UI.skeleton(4);
+    try {
+      var res = await Promise.all([
+        ctx.client.from('students').select('student_id,full_name,course,batch,year_semester,status').maybeSingle(),
+        ctx.client.from('notices').select('id,title,category,body,notice_date,pinned,file_path,external_url')
+          .order('pinned', { ascending: false }).order('notice_date', { ascending: false }).limit(5)
+      ]);
+      if (res[0].error) throw res[0].error; if (res[1].error) throw res[1].error;
+      var s = res[0].data || { student_id: ctx.profile.student_id, full_name: ctx.profile.full_name, status: 'active' }, list = res[1].data || [];
+      var h = new Date().getHours(), greet = h < 12 ? 'Good morning' : h < 17 ? 'Good afternoon' : 'Good evening';
+      view.innerHTML =
+        '<section class="hello"><h1>' + greet + ', ' + UI.esc((s.full_name || '').split(' ')[0]) + '</h1><p>Student ID <b class="mono">' + UI.esc(s.student_id) + '</b> · ' + UI.esc(s.course || 'B.Sc. Nursing') + '</p></section>' +
+        '<div class="grid g4" style="margin-bottom:18px">' +
+          '<div class="stat"><span class="ic">' + UI.icon('idcard') + '</span><div><b class="mono" style="font-size:16px">' + UI.esc(s.student_id) + '</b><span>Student ID</span></div></div>' +
+          '<div class="stat"><span class="ic">' + UI.icon('log') + '</span><div><b style="font-size:16px">' + UI.esc(s.course || '—') + '</b><span>Course</span></div></div>' +
+          '<div class="stat"><span class="ic">' + UI.icon('users') + '</span><div><b style="font-size:16px">' + UI.esc(s.batch || '—') + '</b><span>Batch' + (s.year_semester ? ' · ' + UI.esc(s.year_semester) : '') + '</span></div></div>' +
+          '<div class="stat"><span class="ic">' + UI.icon('shield') + '</span><div><b style="font-size:16px">' + UI.esc(s.status === 'active' ? 'Active' : s.status) + '</b><span>Account</span></div></div>' +
+        '</div>' +
+        '<div class="split"><div class="card"><h3>Latest notices <a class="link-btn" href="notices.html" style="font-size:13px">View all →</a></h3><div class="list" id="nl">' +
+          (list.length ? list.map(function (n) { return UI.noticeRow(n); }).join('') : '<div class="empty">No notices yet.</div>') + '</div></div>' +
+        '<div class="card"><h3>Coming soon</h3>' + UI.comingSoon(['Attendance', 'Timetable', 'Assignments', 'Results']) +
+          '<p style="margin:14px 0 0;font-size:12.5px;color:var(--muted)">These sections will appear here when the college enables them.</p></div></div>';
+      UI.bindNoticeOpen(view, ctx.client, list);
+    } catch (e) { view.innerHTML = '<div class="alert alert-error">' + UI.esc(Portal.friendly(e)) + '</div>'; }
+  })();
+  </script>
+</body>
+</html>

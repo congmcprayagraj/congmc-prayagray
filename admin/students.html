@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Students | College Portal | College of Nursing GMC Prayagraj</title>
+  <meta name="theme-color" content="#123e83">
+  <link rel="icon" type="image/png" href="../college-logo.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../styles/portal.css">
+</head>
+<body class="pg" data-root="../">
+  <div class="pg-loading" id="pg-loading" role="status"><div class="pg-spinner"></div><span>Checking your sign-in…</span></div>
+  <div id="shell"></div>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="../shared/supabase-client.js"></script>
+  <script src="../shared/auth.js"></script>
+  <script src="../shared/navigation.js"></script>
+  <script>
+  (async function () {
+    'use strict';
+    var ctx = await Portal.guard({ kind: 'staff', roles: ['super_admin','principal','office_admin'] });
+    var view = UI.shell(ctx, { active: 'students', title: 'Students' });
+    if (ctx.denied) return UI.denied(view);
+    var c = ctx.client, rows = [];
+    view.innerHTML = '<div class="page-head"><div><h1>Students</h1><p>Register students, issue activation codes and manage accounts.</p></div><button class="btn" id="add" type="button">+ Add student</button></div>' +
+      '<div class="toolbar"><input class="input" id="q" type="search" placeholder="Search ID, name, batch…" aria-label="Search students"><select class="input" id="st" aria-label="Status filter"><option value="">All statuses</option><option value="active">Active</option><option value="invited">Waiting for activation</option><option value="inactive">Inactive</option></select><span class="grow"></span><span id="count" style="color:var(--muted);font-size:13px"></span></div>' +
+      '<div id="box">' + UI.skeleton(4) + '</div>';
+    var $ = function (id) { return document.getElementById(id); };
+
+    async function load() {
+      var r = await c.from('students').select('student_id,full_name,course,batch,year_semester,phone,status,activated_at,created_at').order('created_at', { ascending: false }).limit(2000);
+      if (r.error) { $('box').innerHTML = '<div class="alert alert-error">' + UI.esc(Portal.friendly(r.error)) + '</div>'; return; }
+      rows = r.data || []; draw();
+    }
+    function draw() {
+      var q = $('q').value.trim().toLowerCase(), st = $('st').value;
+      var list = rows.filter(function (s) { return (!st || s.status === st) && (!q || (s.student_id + ' ' + s.full_name + ' ' + (s.batch || '')).toLowerCase().indexOf(q) >= 0); });
+      $('count').textContent = list.length + ' of ' + rows.length;
+      if (!rows.length) { $('box').innerHTML = '<div class="card"><div class="empty"><h3>No students yet</h3><p>Add the first student to get started.</p></div></div>'; return; }
+      if (!list.length) { $('box').innerHTML = '<div class="card"><div class="empty">No students match your search.</div></div>'; return; }
+      $('box').innerHTML = '<div class="tbl-wrap"><table class="tbl"><thead><tr><th>Student ID</th><th>Name</th><th>Batch</th><th>Status</th><th>Activated</th><th></th></tr></thead><tbody>' + list.map(function (s) {
+        var label = s.status === 'active' ? 'Reset / new code' : 'Issue code';
+        return '<tr><td data-label="Student ID" class="mono">' + UI.esc(s.student_id) + '</td><td data-label="Name"><b>' + UI.esc(s.full_name) + '</b></td><td data-label="Batch">' + UI.esc(s.batch || '—') + '</td>' +
+          '<td data-label="Status">' + UI.statusBadge(s.status === 'invited' ? 'invited' : s.status) + '</td><td data-label="Activated">' + UI.fmtDate(s.activated_at) + '</td>' +
+          '<td class="act-cell"><div class="act">' + (s.status !== 'inactive' ? '<button class="btn btn-sm" data-a="code" data-id="' + UI.esc(s.student_id) + '">' + label + '</button>' : '') +
+          '<button class="btn btn-ghost btn-sm" data-a="edit" data-id="' + UI.esc(s.student_id) + '">Edit</button>' +
+          '<button class="btn btn-ghost btn-sm" data-a="' + (s.status === 'inactive' ? 'react' : 'deact') + '" data-id="' + UI.esc(s.student_id) + '">' + (s.status === 'inactive' ? 'Reactivate' : 'Deactivate') + '</button></div></td></tr>';
+      }).join('') + '</tbody></table></div>';
+    }
+    $('q').addEventListener('input', draw); $('st').addEventListener('change', draw);
+    $('box').addEventListener('click', function (e) {
+      var b = e.target.closest('[data-a]'); if (!b) return;
+      var s = rows.filter(function (x) { return x.student_id === b.getAttribute('data-id'); })[0]; if (!s) return;
+      var a = b.getAttribute('data-a');
+      if (a === 'edit') form(s); else if (a === 'code') (s.status === 'active' ? confirmReset(s) : issue(s));
+      else if (a === 'deact') setStatus(s, 'inactive'); else if (a === 'react') setStatus(s, 'active');
+    });
+    $('add').onclick = function () { form(null); };
+
+    function form(s) {
+      var edit = !!s, v = s || {};
+      var m = UI.modal({ title: edit ? 'Edit student' : 'Add student', html:
+        '<div id="fm"></div><form id="sf" novalidate>' +
+        '<label class="field"><span>Student ID *</span><input class="input mono" id="f-id" value="' + UI.esc(v.student_id || '') + '" ' + (edit ? 'disabled' : '') + ' placeholder="e.g. CONGMCPB23S27" autocapitalize="characters"><small>6–24 letters/numbers, no spaces. This is the ID the student will log in with.</small></label>' +
+        '<label class="field"><span>Full name *</span><input class="input" id="f-name" value="' + UI.esc(v.full_name || '') + '"></label>' +
+        '<label class="field"><span>Course</span><input class="input" id="f-course" value="' + UI.esc(v.course || 'B.Sc. Nursing') + '"></label>' +
+        '<div class="grid g2"><label class="field"><span>Batch</span><input class="input" id="f-batch" value="' + UI.esc(v.batch || '') + '" placeholder="e.g. 2023-27"></label>' +
+        '<label class="field"><span>Year / Semester</span><input class="input" id="f-ys" value="' + UI.esc(v.year_semester || '') + '" placeholder="e.g. 3rd Year"></label></div>' +
+        '<label class="field"><span>Phone (optional)</span><input class="input" id="f-phone" inputmode="tel" value="' + UI.esc(v.phone || '') + '"></label></form>',
+        actions: [{ label: 'Cancel', cls: 'btn-ghost', onClick: function (close) { close(); } }, { label: edit ? 'Save changes' : 'Add & create code', onClick: save }] });
+      $('f-id').addEventListener('input', function () { this.value = this.value.toUpperCase().replace(/\s+/g, ''); });
+      async function save(close, btn) {
+        var id = Portal.normId($('f-id').value), name = $('f-name').value.trim();
+        var note = function (t) { $('fm').innerHTML = '<div class="alert alert-error">' + UI.esc(t) + '</div>'; };
+        if (!edit && !Portal.validId(id)) return note('Student ID must be 6 to 24 letters or numbers (no spaces).');
+        if (name.length < 2) return note('Please enter the full name.');
+        UI.busy(btn, true, 'Saving…');
+        try {
+          if (edit) { await Portal.rpc(c, 'admin_update_student', { p_student_id: id || v.student_id, p_full_name: name, p_course: $('f-course').value, p_batch: $('f-batch').value, p_year_semester: $('f-ys').value, p_phone: $('f-phone').value }); close(); UI.toast('Student updated', 'ok'); await load(); }
+          else {
+            await Portal.rpc(c, 'admin_create_student', { p_student_id: id, p_full_name: name, p_course: $('f-course').value, p_batch: $('f-batch').value, p_year_semester: $('f-ys').value, p_phone: $('f-phone').value });
+            close(); UI.toast('Student added', 'ok'); await load(); issue({ student_id: id, full_name: name });
+          }
+        } catch (err) { note(Portal.friendly(err)); UI.busy(btn, false); }
+      }
+    }
+    function confirmReset(s) {
+      UI.modal({ title: 'Reset account access?', html: '<p style="margin:0">This creates a <b>new activation code</b> for <b>' + UI.esc(s.full_name) + '</b> (<span class="mono">' + UI.esc(s.student_id) + '</span>). The student must use it to set a new password. Their current password will stop working once the new code is used.</p>',
+        actions: [{ label: 'Cancel', cls: 'btn-ghost', onClick: function (x) { x(); } }, { label: 'Create new code', onClick: function (x) { x(); issue(s); } }] });
+    }
+    async function issue(s) {
+      try {
+        var code = await Portal.rpc(c, 'admin_issue_student_code', { p_student_id: s.student_id });
+        var msg = 'College of Nursing, GMC Prayagraj — Student Portal\nStudent ID: ' + s.student_id + '\nActivation code: ' + code + ' (valid for 7 days)\nOpen ' + location.origin + '/student-login.html → "First-time activation" and create your password.\nDo not share this code with anyone.';
+        UI.modal({ title: 'Activation code', persistent: true, html: '<p style="margin:0 0 4px">For <b>' + UI.esc(s.full_name) + '</b> (<span class="mono">' + UI.esc(s.student_id) + '</span>)</p><div class="codebox" id="cb">' + UI.esc(code) + '</div>' +
+          '<div class="alert alert-info"><b>Shown only once.</b> Valid for 7 days. Share it privately with this student only.</div><label class="field"><span>Message to send</span><textarea class="input" id="cm" readonly>' + UI.esc(msg) + '</textarea></label>',
+          actions: [{ label: 'Copy message', cls: 'btn-ghost', onClick: function () { UI.copy(msg); } }, { label: 'Copy code', cls: 'btn-ghost', onClick: function () { UI.copy(code); } }, { label: 'Done', onClick: function (x) { x(); load(); } }] });
+      } catch (err) { UI.toast(Portal.friendly(err), 'err'); }
+    }
+    function setStatus(s, status) {
+      var off = status === 'inactive';
+      UI.modal({ title: off ? 'Deactivate student?' : 'Reactivate student?', html: '<p style="margin:0">' + (off ? '<b>' + UI.esc(s.full_name) + '</b> will no longer be able to sign in or see any data. Their records are kept.' : '<b>' + UI.esc(s.full_name) + '</b> will be able to sign in again' + (s.activated_at ? '.' : ' after activating their account with a new code.')) + '</p>',
+        actions: [{ label: 'Cancel', cls: 'btn-ghost', onClick: function (x) { x(); } }, { label: off ? 'Deactivate' : 'Reactivate', cls: off ? 'btn-danger' : '', onClick: async function (x, btn) {
+          UI.busy(btn, true, 'Saving…');
+          try { await Portal.rpc(c, 'admin_set_student_status', { p_student_id: s.student_id, p_status: status }); x(); UI.toast('Status updated', 'ok'); load(); } catch (err) { UI.toast(Portal.friendly(err), 'err'); UI.busy(btn, false); } } }] });
+    }
+    load();
+  })();
+  </script>
+</body>
+</html>

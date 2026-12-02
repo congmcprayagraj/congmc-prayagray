@@ -117,6 +117,8 @@ window.GALLERY_MANIFEST = {
           "photos": [
             "college-photo-08.webp",
             "college-photo-18.webp",
+            "college-photo-19.webp",
+            "college-photo-20.webp",
             "college-photo-21.webp",
             "college-photo-22.webp",
             "college-photo-23.webp",

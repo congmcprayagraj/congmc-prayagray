@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Dashboard | College Portal | College of Nursing GMC Prayagraj</title>
+  <meta name="theme-color" content="#123e83">
+  <link rel="icon" type="image/png" href="../college-logo.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../styles/portal.css">
+</head>
+<body class="pg" data-root="../">
+  <div class="pg-loading" id="pg-loading" role="status"><div class="pg-spinner"></div><span>Checking your sign-in…</span></div>
+  <div id="shell"></div>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="../shared/supabase-client.js"></script>
+  <script src="../shared/auth.js"></script>
+  <script src="../shared/navigation.js"></script>
+  <script>
+  (async function () {
+    'use strict';
+    var ctx = await Portal.guard({ kind: 'staff', roles: ['super_admin','principal','office_admin'] });
+    if (ctx.profile.role === 'faculty') { location.replace('../faculty/dashboard.html'); return; }
+    var view = UI.shell(ctx, { active: 'dashboard', title: 'Dashboard' });
+    if (ctx.denied) return UI.denied(view);
+    view.innerHTML = UI.skeleton(4);
+    var role = ctx.profile.role, top = role === 'super_admin' || role === 'principal';
+    try {
+      var calls = [Portal.rpc(ctx.client, 'admin_dashboard_stats')];
+      if (top) calls.push(ctx.client.from('audit_logs').select('id,actor_role,action,target_type,target_id,created_at').order('created_at', { ascending: false }).limit(6));
+      var out = await Promise.all(calls), s = out[0], logs = top && out[1] && !out[1].error ? out[1].data : [];
+      var h = new Date().getHours(), greet = h < 12 ? 'Good morning' : h < 17 ? 'Good afternoon' : 'Good evening';
+      var tile = function (ic, v, l) { return '<div class="stat"><span class="ic">' + UI.icon(ic) + '</span><div><b>' + v + '</b><span>' + l + '</span></div></div>'; };
+      view.innerHTML =
+        '<section class="hello"><h1>' + greet + ', ' + UI.esc((ctx.profile.full_name || '').split(' ')[0] || UI.roleLabel(role)) + '</h1><p>' + UI.roleLabel(role) + ' · College of Nursing, GMC Prayagraj</p></section>' +
+        '<div class="grid g4" style="margin-bottom:18px">' + tile('users', s.students_total, 'Students registered') + tile('shield', s.students_active, 'Accounts activated') +
+          tile('idcard', s.students_invited, 'Waiting for activation') + tile('bell', s.notices_published, 'Notices published') + '</div>' +
+        '<div class="split"><div class="card"><h3>Quick actions</h3><div class="grid g2">' +
+          '<a class="btn" href="students.html">Manage students</a><a class="btn" href="notices.html">Manage notices</a>' +
+          (role === 'super_admin' ? '<a class="btn btn-ghost" href="staff.html">Staff &amp; roles</a>' : '') +
+          (top ? '<a class="btn btn-ghost" href="audit.html">Audit log</a>' : '') + '</div>' +
+          '<p style="margin:16px 0 0;font-size:13px;color:var(--muted)">' + s.students_inactive + ' inactive student(s) · ' + s.notices_draft + ' draft notice(s) · ' + s.staff_active + ' active staff account(s)</p></div>' +
+        '<div class="card"><h3>Recent activity</h3>' + (top ? (logs.length ? '<div class="list">' + logs.map(function (l) {
+            return '<div class="row"><span class="dot">•</span><div class="rt"><b style="font-size:13.5px">' + UI.esc(l.action.replace(/_/g, ' ')) + '</b><small>' + UI.esc(l.actor_role || 'system') + ' · ' + UI.fmtDate(l.created_at, true) + '</small></div></div>'; }).join('') + '</div>' : '<div class="empty">No activity yet.</div>')
+          : '<div class="empty">Activity history is visible to the Principal and Super Admin.</div>') + '</div></div>';
+    } catch (e) { view.innerHTML = '<div class="alert alert-error">' + UI.esc(Portal.friendly(e)) + '</div>'; }
+  })();
+  </script>
+</body>
+</html>

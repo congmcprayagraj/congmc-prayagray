@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Settings | Student Portal | College of Nursing GMC Prayagraj</title>
+  <meta name="theme-color" content="#123e83">
+  <link rel="icon" type="image/png" href="../college-logo.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../styles/portal.css">
+</head>
+<body class="pg" data-root="../">
+  <div class="pg-loading" id="pg-loading" role="status"><div class="pg-spinner"></div><span>Checking your sign-in…</span></div>
+  <div id="shell"></div>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="../shared/supabase-client.js"></script>
+  <script src="../shared/auth.js"></script>
+  <script src="../shared/navigation.js"></script>
+  <script>
+  (async function () {
+    'use strict';
+    var ctx = await Portal.guard({ kind: 'student' });
+    var view = UI.shell(ctx, { active: 'settings', title: 'Settings' });
+    view.innerHTML =
+      '<div class="page-head"><div><h1>Settings</h1><p>Password and sign-in security.</p></div></div>' +
+      '<div class="split"><div class="card"><h3>Change password</h3><div id="pm"></div>' +
+        '<form id="pf" novalidate autocomplete="off">' +
+        '<label class="field"><span>Current password</span><div class="pw"><input class="input" id="p0" type="password" autocomplete="current-password" required><button type="button" data-pw aria-label="Show password">👁</button></div></label>' +
+        '<label class="field"><span>New password</span><div class="pw"><input class="input" id="p1" type="password" autocomplete="new-password" required><button type="button" data-pw aria-label="Show password">👁</button></div><div class="strength" id="ps" data-s="0"><i></i><i></i><i></i></div><small>At least 8 characters, with letters and numbers.</small></label>' +
+        '<label class="field"><span>Confirm new password</span><div class="pw"><input class="input" id="p2" type="password" autocomplete="new-password" required><button type="button" data-pw aria-label="Show password">👁</button></div></label>' +
+        '<button class="btn" id="pb" type="submit">Update password</button></form></div>' +
+      '<div class="card"><h3>Sign-in &amp; security</h3><p style="margin:0 0 14px;font-size:14px;color:#475569">Never share your password or activation code with anyone. College staff will never ask for your password.</p>' +
+        '<div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn btn-ghost" id="so" type="button">Sign out</button><button class="btn btn-ghost" id="sa" type="button">Sign out on all devices</button></div>' +
+        '<p style="margin:14px 0 0;font-size:12.5px;color:var(--muted)">You are signed out automatically after ' + PORTAL_CONFIG.IDLE_MINUTES.student + ' minutes of inactivity.</p></div></div>';
+    UI.bindPasswordToggles(view);
+    var $ = function (id) { return document.getElementById(id); };
+    function note(t, x) { $('pm').innerHTML = x ? '<div class="alert alert-' + t + '">' + UI.esc(x) + '</div>' : ''; }
+    $('p1').addEventListener('input', function () { $('ps').setAttribute('data-s', String(Math.min(3, Portal.passwordScore(this.value)))); });
+    $('so').onclick = function () { Portal.logout('student'); };
+    $('sa').onclick = function () { Portal.logout('student', null, 'global'); };
+    $('pf').addEventListener('submit', async function (e) {
+      e.preventDefault(); note('', '');
+      var cur = $('p0').value, n1 = $('p1').value, n2 = $('p2').value;
+      if (!cur) return note('error', 'Please enter your current password.');
+      if (!Portal.passwordOk(n1)) return note('error', 'New password must be at least 8 characters and include letters and numbers.');
+      if (n1 !== n2) return note('error', 'The two new passwords do not match.');
+      if (n1 === cur) return note('error', 'New password must be different from the current one.');
+      UI.busy($('pb'), true, 'Updating…');
+      try {
+        var chk = await ctx.client.auth.signInWithPassword({ email: Portal.studentEmail(ctx.profile.student_id), password: cur });   // current password verify
+        if (chk.error) { note('error', 'The current password is incorrect.'); return; }
+        var up = await ctx.client.auth.updateUser({ password: n1 });
+        if (up.error) throw up.error;
+        note('ok', 'Password updated successfully.'); $('pf').reset(); $('ps').setAttribute('data-s', '0');
+      } catch (err) { note('error', Portal.friendly(err)); }
+      finally { UI.busy($('pb'), false); }
+    });
+  })();
+  </script>
+</body>
+</html>

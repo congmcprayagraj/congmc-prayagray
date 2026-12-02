@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Audit Log | College Portal | College of Nursing GMC Prayagraj</title>
+  <meta name="theme-color" content="#123e83">
+  <link rel="icon" type="image/png" href="../college-logo.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../styles/portal.css">
+</head>
+<body class="pg" data-root="../">
+  <div class="pg-loading" id="pg-loading" role="status"><div class="pg-spinner"></div><span>Checking your sign-in…</span></div>
+  <div id="shell"></div>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="../shared/supabase-client.js"></script>
+  <script src="../shared/auth.js"></script>
+  <script src="../shared/navigation.js"></script>
+  <script>
+  (async function () {
+    'use strict';
+    var ctx = await Portal.guard({ kind: 'staff', roles: ['super_admin', 'principal'] });
+    var view = UI.shell(ctx, { active: 'audit', title: 'Audit Log' });
+    if (ctx.denied) return UI.denied(view);
+    view.innerHTML = '<div class="page-head"><div><h1>Audit Log</h1><p>Who changed what, and when. Latest 300 entries.</p></div></div><div class="toolbar"><input class="input" id="q" type="search" placeholder="Filter by action, role or ID…" aria-label="Filter"><span class="grow"></span><span id="count" style="color:var(--muted);font-size:13px"></span></div><div id="box">' + UI.skeleton(4) + '</div>';
+    var r = await ctx.client.from('audit_logs').select('id,actor_role,action,target_type,target_id,details,created_at').order('created_at', { ascending: false }).limit(300);
+    var $ = function (id) { return document.getElementById(id); };
+    if (r.error) { $('box').innerHTML = '<div class="alert alert-error">' + UI.esc(Portal.friendly(r.error)) + '</div>'; return; }
+    var rows = r.data || [];
+    function draw() {
+      var q = $('q').value.trim().toLowerCase();
+      var list = rows.filter(function (l) { return !q || (l.action + ' ' + (l.actor_role || '') + ' ' + (l.target_id || '') + ' ' + (l.target_type || '')).toLowerCase().indexOf(q) >= 0; });
+      $('count').textContent = list.length + ' entries';
+      $('box').innerHTML = list.length ? '<div class="tbl-wrap"><table class="tbl"><thead><tr><th>When</th><th>Role</th><th>Action</th><th>Target</th><th>Details</th></tr></thead><tbody>' + list.map(function (l) {
+        return '<tr><td data-label="When">' + UI.fmtDate(l.created_at, true) + '</td><td data-label="Role">' + UI.esc(l.actor_role || 'system') + '</td><td data-label="Action"><b>' + UI.esc(l.action.replace(/_/g, ' ')) + '</b></td>' +
+          '<td data-label="Target" class="mono">' + UI.esc((l.target_type || '') + (l.target_id ? ' ' + String(l.target_id).slice(0, 24) : '')) + '</td><td data-label="Details" style="font-size:12.5px;color:var(--muted)">' + UI.esc(l.details ? JSON.stringify(l.details) : '') + '</td></tr>'; }).join('') + '</tbody></table></div>'
+        : '<div class="card"><div class="empty">' + (rows.length ? 'No entries match.' : 'No activity recorded yet.') + '</div></div>';
+    }
+    $('q').addEventListener('input', draw); draw();
+  })();
+  </script>
+</body>
+</html>

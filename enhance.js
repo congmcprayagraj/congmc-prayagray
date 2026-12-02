@@ -205,6 +205,7 @@
           '<div class="mm-title"><strong>College of Nursing</strong><span>Government Medical College, Prayagraj</span></div>' +
           '<button class="mm-close" type="button" aria-label="Close menu">&times;</button></div>' +
         '<nav class="mm-links" aria-label="Mobile navigation">' + rows + '</nav>' +
+        '<div class="mm-portals"><a href="student-login.html">' + svg('<rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="11" r="2"/><path d="M14 10h4M14 14h3"/>') + 'Student Login</a><a href="college-login.html">' + svg('<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/>') + 'College Login</a></div>' +
         '<div class="mm-actions">' +
           '<a class="mm-act" href="tel:+917897383084">' + svg(ACT.call) + 'Call</a>' +
           '<a class="mm-act wa" href="https://wa.me/917897383084" target="_blank" rel="noopener">' + svg(ACT.wa) + 'WhatsApp</a>' +

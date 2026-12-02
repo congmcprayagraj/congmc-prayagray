@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Notices | College Portal | College of Nursing GMC Prayagraj</title>
+  <meta name="theme-color" content="#123e83">
+  <link rel="icon" type="image/png" href="../college-logo.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../styles/portal.css">
+</head>
+<body class="pg" data-root="../">
+  <div class="pg-loading" id="pg-loading" role="status"><div class="pg-spinner"></div><span>Checking your sign-in…</span></div>
+  <div id="shell"></div>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="../shared/supabase-client.js"></script>
+  <script src="../shared/auth.js"></script>
+  <script src="../shared/navigation.js"></script>
+  <script>
+  (async function () {
+    'use strict';
+    var ctx = await Portal.guard({ kind: 'staff', roles: ['super_admin','principal','office_admin'] });
+    var view = UI.shell(ctx, { active: 'notices', title: 'Notices' });
+    if (ctx.denied) return UI.denied(view);
+    var c = ctx.client, rows = [], canDelete = ctx.profile.role === 'super_admin' || ctx.profile.role === 'principal';
+    var CATS = ['Admission', 'Examination', 'Academic', 'Results', 'Events', 'General Announcements'];
+    view.innerHTML = '<div class="page-head"><div><h1>Notices</h1><p>Create, publish and archive notices. Attach a PDF if needed.</p></div><button class="btn" id="add" type="button">+ New notice</button></div>' +
+      '<div class="toolbar"><input class="input" id="q" type="search" placeholder="Search notices…" aria-label="Search notices"><select class="input" id="st" aria-label="Status"><option value="">All statuses</option><option>draft</option><option>published</option><option>archived</option></select><span class="grow"></span><span id="count" style="color:var(--muted);font-size:13px"></span></div><div id="box">' + UI.skeleton(3) + '</div>';
+    var $ = function (id) { return document.getElementById(id); };
+    async function load() {
+      var r = await c.from('notices').select('*').order('created_at', { ascending: false }).limit(500);
+      if (r.error) { $('box').innerHTML = '<div class="alert alert-error">' + UI.esc(Portal.friendly(r.error)) + '</div>'; return; }
+      rows = r.data || []; draw();
+    }
+    function draw() {
+      var q = $('q').value.trim().toLowerCase(), st = $('st').value;
+      var list = rows.filter(function (n) { return (!st || n.status === st) && (!q || n.title.toLowerCase().indexOf(q) >= 0); });
+      $('count').textContent = list.length + ' of ' + rows.length;
+      if (!rows.length) { $('box').innerHTML = '<div class="card"><div class="empty"><h3>No notices yet</h3><p>Create the first notice.</p></div></div>'; return; }
+      if (!list.length) { $('box').innerHTML = '<div class="card"><div class="empty">No notices match.</div></div>'; return; }
+      $('box').innerHTML = '<div class="tbl-wrap"><table class="tbl"><thead><tr><th>Title</th><th>Category</th><th>Date</th><th>Audience</th><th>Status</th><th></th></tr></thead><tbody>' + list.map(function (n) {
+        return '<tr><td data-label="Title"><b>' + UI.esc(n.title) + '</b>' + (n.pinned ? ' ' + UI.badge('Important', 'b-bad') : '') + (n.file_path ? ' ' + UI.badge('PDF', 'b-blue') : '') + '</td><td data-label="Category">' + UI.esc(n.category) + '</td>' +
+          '<td data-label="Date">' + UI.fmtDate(n.notice_date) + '</td><td data-label="Audience">' + UI.esc((n.audience || []).join(', ')) + '</td><td data-label="Status">' + UI.statusBadge(n.status) + '</td>' +
+          '<td class="act-cell"><div class="act"><button class="btn btn-ghost btn-sm" data-a="edit" data-id="' + n.id + '">Edit</button>' +
+          (n.status !== 'published' ? '<button class="btn btn-sm" data-a="pub" data-id="' + n.id + '">Publish</button>' : '<button class="btn btn-ghost btn-sm" data-a="arch" data-id="' + n.id + '">Archive</button>') +
+          (canDelete ? '<button class="btn btn-ghost btn-sm" data-a="del" data-id="' + n.id + '">Delete</button>' : '') + '</div></td></tr>';
+      }).join('') + '</tbody></table></div>';
+    }
+    $('q').addEventListener('input', draw); $('st').addEventListener('change', draw); $('add').onclick = function () { form(null); };
+    $('box').addEventListener('click', function (e) {
+      var b = e.target.closest('[data-a]'); if (!b) return;
+      var n = rows.filter(function (x) { return x.id === b.getAttribute('data-id'); })[0]; if (!n) return; var a = b.getAttribute('data-a');
+      if (a === 'edit') form(n); else if (a === 'pub') setStatus(n, 'published'); else if (a === 'arch') setStatus(n, 'archived'); else if (a === 'del') del(n);
+    });
+    async function setStatus(n, status) {
+      var r = await c.from('notices').update({ status: status }).eq('id', n.id);
+      if (r.error) UI.toast(Portal.friendly(r.error), 'err'); else { UI.toast(status === 'published' ? 'Notice published' : 'Notice archived', 'ok'); load(); }
+    }
+    function del(n) {
+      UI.modal({ title: 'Delete notice?', html: '<p style="margin:0">“' + UI.esc(n.title) + '” will be permanently deleted. To keep it, use <b>Archive</b> instead.</p>',
+        actions: [{ label: 'Cancel', cls: 'btn-ghost', onClick: function (x) { x(); } }, { label: 'Delete', cls: 'btn-danger', onClick: async function (x, btn) {
+          UI.busy(btn, true, 'Deleting…'); var r = await c.from('notices').delete().eq('id', n.id);
+          if (r.error) { UI.toast(Portal.friendly(r.error), 'err'); UI.busy(btn, false); } else { x(); UI.toast('Notice deleted', 'ok'); load(); } } }] });
+    }
+    function form(n) {
+      var edit = !!n, v = n || { category: 'General Announcements', notice_date: new Date().toISOString().slice(0, 10), audience: ['student'], status: 'draft', pinned: false };
+      var aud = function (k, label) { return '<label><input type="checkbox" name="aud" value="' + k + '" ' + ((v.audience || []).indexOf(k) >= 0 ? 'checked' : '') + '> ' + label + '</label>'; };
+      UI.modal({ title: edit ? 'Edit notice' : 'New notice', persistent: true, html: '<div id="fm"></div><form id="nf" novalidate>' +
+        '<label class="field"><span>Title *</span><input class="input" id="n-title" maxlength="200" value="' + UI.esc(v.title || '') + '"></label>' +
+        '<div class="grid g2"><label class="field"><span>Category</span><select class="input" id="n-cat">' + CATS.map(function (x) { return '<option' + (x === v.category ? ' selected' : '') + '>' + x + '</option>'; }).join('') + '</select></label>' +
+        '<label class="field"><span>Date</span><input class="input" id="n-date" type="date" value="' + UI.esc(v.notice_date) + '"></label></div>' +
+        '<div class="field"><span>Who can see it</span><div class="checks">' + aud('student', 'Students') + aud('faculty', 'Faculty') + aud('public', 'Public (anyone)') + '</div><small id="pubw" style="color:#8a5a12" hidden>Public notices can be read by anyone who visits the college website. Publish only what is meant to be public.</small></div>' +
+        '<label class="field"><span>Details (optional)</span><textarea class="input" id="n-body" maxlength="5000">' + UI.esc(v.body || '') + '</textarea></label>' +
+        '<label class="field"><span>PDF file (optional, max 5 MB)</span><input class="input" id="n-file" type="file" accept="application/pdf,.pdf">' + (v.file_path ? '<small>Current file attached. Choose a new PDF to replace it.</small>' : '') + '</label>' +
+        '<label class="field"><span>Or a web link (optional)</span><input class="input" id="n-url" type="url" placeholder="https://" value="' + UI.esc(v.external_url || '') + '"></label>' +
+        '<div class="grid g2"><label class="field"><span>Status</span><select class="input" id="n-st">' + ['draft', 'published', 'archived'].map(function (x) { return '<option' + (x === v.status ? ' selected' : '') + '>' + x + '</option>'; }).join('') + '</select></label>' +
+        '<div class="field"><span>Important</span><div class="checks"><label><input type="checkbox" id="n-pin" ' + (v.pinned ? 'checked' : '') + '> Pin to top</label></div></div></div></form>',
+        actions: [{ label: 'Cancel', cls: 'btn-ghost', onClick: function (x) { x(); } }, { label: edit ? 'Save changes' : 'Create notice', onClick: save }] });
+      var sync = function () { $('pubw').hidden = !document.querySelector('input[name=aud][value=public]').checked; };
+      Array.prototype.forEach.call(document.querySelectorAll('input[name=aud]'), function (i) { i.addEventListener('change', sync); }); sync();
+      async function save(close, btn) {
+        var note = function (t) { $('fm').innerHTML = '<div class="alert alert-error">' + UI.esc(t) + '</div>'; document.querySelector('.modal').scrollTop = 0; };
+        var title = $('n-title').value.trim(), url = $('n-url').value.trim(), file = $('n-file').files[0];
+        var audience = Array.prototype.map.call(document.querySelectorAll('input[name=aud]:checked'), function (i) { return i.value; });
+        if (title.length < 3) return note('Please enter a title (at least 3 characters).');
+        if (!audience.length) return note('Choose at least one audience.');
+        if (url && !/^https?:\/\//i.test(url)) return note('The web link must start with http:// or https://');
+        if (file && (file.type !== 'application/pdf' || file.size > 5 * 1024 * 1024)) return note('Only PDF files up to 5 MB are allowed.');
+        UI.busy(btn, true, 'Saving…');
+        try {
+          var id = edit ? n.id : crypto.randomUUID(), path = v.file_path || null;
+          if (file) {
+            path = id + '/' + Date.now() + '-' + file.name.replace(/[^A-Za-z0-9._-]/g, '_').slice(0, 80);
+            var up = await c.storage.from('notice-files').upload(path, file, { contentType: 'application/pdf', upsert: false });
+            if (up.error) throw up.error;
+          }
+          var data = { title: title, category: $('n-cat').value, notice_date: $('n-date').value, audience: audience, body: $('n-body').value.trim() || null,
+                       external_url: url || null, file_path: path, status: $('n-st').value, pinned: $('n-pin').checked };
+          var r = edit ? await c.from('notices').update(data).eq('id', id) : await c.from('notices').insert(Object.assign({ id: id, created_by: ctx.user.id }, data));
+          if (r.error) throw r.error;
+          close(); UI.toast(edit ? 'Notice updated' : 'Notice created', 'ok'); load();
+        } catch (err) { note(Portal.friendly(err)); UI.busy(btn, false); }
+      }
+    }
+    load();
+  })();
+  </script>
+</body>
+</html>
